@@ -2,7 +2,9 @@
   "name": "vyllo-bug-reporter",
   "main": "src/worker.js",
   "compatibility_date": "2026-01-01",
+  "keep_vars": true,
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS"
   }
 }
