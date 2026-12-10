@@ -1,0 +1,39 @@
+{
+  "products": [
+    {
+      "id": "arrows_doom",
+      "name": { "en": "Arrows Doom", "ar": "Arrows Doom" },
+      "platforms": ["android", "ios", "windows", "macos", "web"]
+    },
+    {
+      "id": "potion_lab",
+      "name": { "en": "Potion Lab", "ar": "Potion Lab" },
+      "platforms": ["android", "ios", "windows", "macos", "web"]
+    },
+    {
+      "id": "kickadoo",
+      "name": { "en": "Kickadoo", "ar": "Kickadoo" },
+      "platforms": ["android", "ios", "windows", "macos", "web"]
+    },
+    {
+      "id": "vyllo_website",
+      "name": { "en": "Vyllo Website", "ar": "موقع Vyllo" },
+      "platforms": ["web"]
+    }
+  ],
+  "platforms": {
+    "android": { "en": "Android", "ar": "أندرويد" },
+    "ios": { "en": "iOS / iPadOS", "ar": "آيفون / آيباد" },
+    "windows": { "en": "Windows PC", "ar": "ويندوز" },
+    "macos": { "en": "macOS", "ar": "ماك" },
+    "web": { "en": "Web Browser", "ar": "متصفح الويب" }
+  },
+  "categories": [
+    { "id": "crash_freeze", "en": "Crash / Freeze", "ar": "توقف أو تعليق مفاجئ" },
+    { "id": "gameplay_bug", "en": "Gameplay Bug", "ar": "خطأ في أسلوب اللعب" },
+    { "id": "ui_visual", "en": "UI / Visual Glitch", "ar": "مشكلة في الواجهة أو الرسوميات" },
+    { "id": "audio", "en": "Audio / Sound Issue", "ar": "مشكلة في الصوت" },
+    { "id": "network_account", "en": "Connection / Account", "ar": "مشكلة في الاتصال أو الحساب" },
+    { "id": "other", "en": "Other", "ar": "أخرى" }
+  ]
+}
