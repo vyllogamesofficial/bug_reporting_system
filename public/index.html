@@ -144,10 +144,81 @@
       border-radius: 10px;
       padding: 12px;
     }
-    input[type="file"] {
-      width: 100%;
-      color: var(--muted);
+    .media-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-media {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-weight: 600;
       font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-media:hover {
+      border-color: var(--accent);
+    }
+    .btn-media.primary-outline {
+      border-color: var(--accent-2);
+    }
+    .preview-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .preview-item {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .preview-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(11, 13, 20, 0.85);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 999px;
+      width: 22px;
+      height: 22px;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-preview-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .video-preview-wrap video {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #000;
     }
     .voice-controls {
       display: flex;
@@ -177,6 +248,7 @@
       padding: 7px 12px;
       cursor: pointer;
       font-size: 0.85rem;
+      align-self: flex-start;
     }
     audio {
       width: 100%;
@@ -309,19 +381,34 @@
             <audio id="voicePreview" class="hidden" controls></audio>
           </div>
 
-          <!-- Screenshots -->
+          <!-- Photos / Screenshots (Camera + Gallery) -->
           <div class="field">
-            <label for="screenshotsInput" id="labelScreenshots">Screenshots (Up to 3 images, max 5MB each)</label>
+            <label id="labelScreenshots">Photos / Screenshots (Up to 3 images, max 5MB each)</label>
             <div class="file-box">
-              <input type="file" id="screenshotsInput" name="screenshots" accept="image/jpeg,image/png,image/webp" multiple />
+              <div class="media-actions">
+                <button type="button" id="takePhotoBtn" class="btn-media primary-outline">Take Photo</button>
+                <button type="button" id="chooseImagesBtn" class="btn-media">Choose Images</button>
+              </div>
+              <input type="file" id="cameraPhotoInput" accept="image/jpeg,image/png,image/webp" capture="environment" class="hidden" />
+              <input type="file" id="galleryImagesInput" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
+              <div id="screenshotsPreview" class="preview-grid hidden"></div>
             </div>
           </div>
 
-          <!-- Video -->
+          <!-- Video (Camera + File Picker) -->
           <div class="field">
-            <label for="videoInput" id="labelVideo">Short Video Clip (Optional, max 30MB)</label>
+            <label id="labelVideo">Short Video Clip (Optional, max 30MB)</label>
             <div class="file-box">
-              <input type="file" id="videoInput" name="video" accept="video/mp4,video/quicktime,video/webm" />
+              <div class="media-actions">
+                <button type="button" id="recordVideoBtn" class="btn-media primary-outline">Record Video</button>
+                <button type="button" id="chooseVideoBtn" class="btn-media">Choose Video</button>
+              </div>
+              <input type="file" id="cameraVideoInput" accept="video/mp4,video/quicktime,video/webm" capture="environment" class="hidden" />
+              <input type="file" id="galleryVideoInput" accept="video/mp4,video/quicktime,video/webm" class="hidden" />
+              <div id="videoPreviewWrap" class="video-preview-wrap hidden">
+                <video id="videoPreview" controls playsinline></video>
+                <button type="button" id="clearVideoBtn" class="btn-clear">Remove Video</button>
+              </div>
             </div>
           </div>
 
@@ -378,8 +465,13 @@
         recReady: "Voice note attached",
         recRecording: "Recording... tap Stop when finished",
         recUnsupported: "Microphone recording is not supported on this browser.",
-        screenshots: "Screenshots (Up to 3 images, max 5MB each)",
+        screenshots: "Photos / Screenshots (Up to 3 images, max 5MB each)",
+        takePhoto: "Take Photo",
+        chooseImages: "Choose Images",
         video: "Short Video Clip (Optional, max 30MB)",
+        recordVideo: "Record Video",
+        chooseVideo: "Choose Video",
+        removeVideo: "Remove Video",
         contact: "Email (Optional)",
         contactPh: "In case we need more details",
         submit: "Submit Bug Report",
@@ -390,7 +482,7 @@
         errMissingDesc: "Please write a description or record a voice note.",
         errCaptcha: "Please complete the security check before submitting.",
         errRateLimit: "Daily report limit reached (3 reports per 24 hours). Please try again tomorrow.",
-        errScreenshots: "You can attach up to 3 screenshots (JPG, PNG, or WebP, max 5MB each).",
+        errScreenshots: "You can attach up to 3 images (JPG, PNG, or WebP, max 5MB each).",
         errVideo: "Video must be MP4, MOV, or WebM under 30MB.",
         errGeneric: "Something went wrong while submitting your report. Please try again."
       },
@@ -418,8 +510,13 @@
         recReady: "تم إرفاق الملاحظة الصوتية",
         recRecording: "جارٍ التسجيل... اضغط إيقاف عند الانتهاء",
         recUnsupported: "تسجيل الصوت غير مدعوم في هذا المتصفح.",
-        screenshots: "لقطات شاشة (حتى 3 صور، بحد أقصى 5 ميجابايت للصورة)",
+        screenshots: "صور / لقطات شاشة (حتى 3 صور، بحد أقصى 5 ميجابايت للصورة)",
+        takePhoto: "التقاط صورة",
+        chooseImages: "اختيار صور",
         video: "مقطع فيديو قصير (اختياري، بحد أقصى 30 ميجابايت)",
+        recordVideo: "تصوير فيديو",
+        chooseVideo: "اختيار فيديو",
+        removeVideo: "حذف الفيديو",
         contact: "البريد الإلكتروني (اختياري)",
         contactPh: "في حال احتجنا لتفاصيل إضافية",
         submit: "إرسال البلاغ",
@@ -441,6 +538,8 @@
     let mediaRecorder = null;
     let recordedChunks = [];
     let voiceBlob = null;
+    let selectedScreenshots = [];
+    let selectedVideo = null;
 
     const productSelect = document.getElementById("productSelect");
     const platformSelect = document.getElementById("platformSelect");
@@ -502,7 +601,12 @@
       document.getElementById("labelVoice").textContent = t.voice;
       document.getElementById("clearVoiceBtn").textContent = t.recClear;
       document.getElementById("labelScreenshots").textContent = t.screenshots;
+      document.getElementById("takePhotoBtn").textContent = t.takePhoto;
+      document.getElementById("chooseImagesBtn").textContent = t.chooseImages;
       document.getElementById("labelVideo").textContent = t.video;
+      document.getElementById("recordVideoBtn").textContent = t.recordVideo;
+      document.getElementById("chooseVideoBtn").textContent = t.chooseVideo;
+      document.getElementById("clearVideoBtn").textContent = t.removeVideo;
       document.getElementById("labelContact").textContent = t.contact;
       document.getElementById("contactInput").placeholder = t.contactPh;
       document.getElementById("submitBtn").textContent = t.submit;
@@ -566,6 +670,110 @@
       document.getElementById("websiteField").classList.toggle("hidden", !isWebsite);
       document.getElementById("deviceFields").classList.toggle("hidden", isWebsite);
     }
+
+    // Photos / Screenshots (Camera + Gallery)
+    const cameraPhotoInput = document.getElementById("cameraPhotoInput");
+    const galleryImagesInput = document.getElementById("galleryImagesInput");
+    const screenshotsPreview = document.getElementById("screenshotsPreview");
+
+    document.getElementById("takePhotoBtn").addEventListener("click", () => cameraPhotoInput.click());
+    document.getElementById("chooseImagesBtn").addEventListener("click", () => galleryImagesInput.click());
+
+    function addImages(fileList) {
+      const t = i18n[currentLang];
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+
+      for (const file of files) {
+        if (selectedScreenshots.length >= 3) {
+          showError(t.errScreenshots);
+          break;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          showError(t.errScreenshots);
+          continue;
+        }
+        selectedScreenshots.push(file);
+      }
+      renderScreenshotPreviews();
+    }
+
+    cameraPhotoInput.addEventListener("change", () => {
+      addImages(cameraPhotoInput.files);
+      cameraPhotoInput.value = "";
+    });
+
+    galleryImagesInput.addEventListener("change", () => {
+      addImages(galleryImagesInput.files);
+      galleryImagesInput.value = "";
+    });
+
+    function renderScreenshotPreviews() {
+      screenshotsPreview.innerHTML = "";
+      if (!selectedScreenshots.length) {
+        screenshotsPreview.classList.add("hidden");
+        return;
+      }
+      screenshotsPreview.classList.remove("hidden");
+
+      selectedScreenshots.forEach((file, idx) => {
+        const item = document.createElement("div");
+        item.className = "preview-item";
+
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        img.alt = file.name || "Photo";
+
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "preview-remove";
+        rmBtn.textContent = "×";
+        rmBtn.addEventListener("click", () => {
+          selectedScreenshots.splice(idx, 1);
+          renderScreenshotPreviews();
+        });
+
+        item.appendChild(img);
+        item.appendChild(rmBtn);
+        screenshotsPreview.appendChild(item);
+      });
+    }
+
+    // Video (Camera + File Picker)
+    const cameraVideoInput = document.getElementById("cameraVideoInput");
+    const galleryVideoInput = document.getElementById("galleryVideoInput");
+    const videoPreviewWrap = document.getElementById("videoPreviewWrap");
+    const videoPreview = document.getElementById("videoPreview");
+
+    document.getElementById("recordVideoBtn").addEventListener("click", () => cameraVideoInput.click());
+    document.getElementById("chooseVideoBtn").addEventListener("click", () => galleryVideoInput.click());
+
+    function setVideoFile(file) {
+      if (!file) return;
+      if (file.size > 30 * 1024 * 1024) {
+        showError(i18n[currentLang].errVideo);
+        return;
+      }
+      selectedVideo = file;
+      videoPreview.src = URL.createObjectURL(file);
+      videoPreviewWrap.classList.remove("hidden");
+    }
+
+    cameraVideoInput.addEventListener("change", () => {
+      setVideoFile(cameraVideoInput.files[0]);
+      cameraVideoInput.value = "";
+    });
+
+    galleryVideoInput.addEventListener("change", () => {
+      setVideoFile(galleryVideoInput.files[0]);
+      galleryVideoInput.value = "";
+    });
+
+    document.getElementById("clearVideoBtn").addEventListener("click", () => {
+      selectedVideo = null;
+      videoPreview.src = "";
+      videoPreviewWrap.classList.add("hidden");
+    });
 
     // Voice Recording
     const recordBtn = document.getElementById("recordBtn");
@@ -636,20 +844,17 @@
         return;
       }
 
-      const screenshots = document.getElementById("screenshotsInput").files;
-      if (screenshots.length > 3 || Array.from(screenshots).some((f) => f.size > 5 * 1024 * 1024)) {
-        showError(t.errScreenshots);
-        return;
-      }
-
-      const videoFile = document.getElementById("videoInput").files[0];
-      if (videoFile && videoFile.size > 30 * 1024 * 1024) {
-        showError(t.errVideo);
-        return;
-      }
-
       const formData = new FormData(e.target);
       formData.set("locale", currentLang);
+
+      selectedScreenshots.forEach((file) => {
+        formData.append("screenshots", file, file.name || "photo.jpg");
+      });
+
+      if (selectedVideo) {
+        formData.set("video", selectedVideo, selectedVideo.name || "video.mp4");
+      }
+
       if (voiceBlob) {
         const ext = voiceBlob.type.includes("mp4") ? "m4a" : "webm";
         formData.set("voice_note", voiceBlob, `voice.${ext}`);
@@ -694,6 +899,9 @@
     document.getElementById("anotherBtn").addEventListener("click", () => {
       document.getElementById("bugForm").reset();
       clearVoiceBtn.click();
+      document.getElementById("clearVideoBtn").click();
+      selectedScreenshots = [];
+      renderScreenshotPreviews();
       prefillEnvironment();
       renderDropdowns();
       document.getElementById("successSection").classList.add("hidden");
