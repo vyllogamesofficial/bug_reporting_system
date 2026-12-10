@@ -68,13 +68,7 @@ export default {
       return new Response(object.body, { headers });
     }
 
-    // 4. Clean /admin Route -> serves public/admin.html
-    if (pathname === "/admin" || pathname === "/admin/") {
-      const adminUrl = new URL("/admin.html", url.origin);
-      return env.ASSETS.fetch(new Request(adminUrl, request));
-    }
-
-    // 5. Fallback to Static Assets in ./public
+    // 4. Serve Static Assets in ./public (automatically maps /admin -> admin.html)
     return env.ASSETS.fetch(request);
   }
 };
