@@ -1,39 +1,60 @@
 {
   "products": [
     {
+      "id": "vyllo_website",
+      "type": "web",
+      "name": {
+        "en": "Vyllo Games Website",
+        "ar": "موقع Vyllo Games الإلكتروني"
+      },
+      "platforms": ["website", "other"]
+    },
+    {
       "id": "arrows_doom",
-      "name": { "en": "Arrows Doom", "ar": "Arrows Doom" },
-      "platforms": ["android", "ios", "windows", "macos", "web"]
+      "type": "game",
+      "name": {
+        "en": "Arrows Doom",
+        "ar": "Arrows Doom"
+      },
+      "platforms": ["ios", "android", "huawei", "steam", "ps5", "ps4", "xbox", "other"]
     },
     {
       "id": "potion_lab",
-      "name": { "en": "Potion Lab", "ar": "Potion Lab" },
-      "platforms": ["android", "ios", "windows", "macos", "web"]
+      "type": "game",
+      "name": {
+        "en": "Potion Lab",
+        "ar": "Potion Lab"
+      },
+      "platforms": ["ios", "android", "huawei", "steam", "ps5", "ps4", "xbox", "other"]
     },
     {
       "id": "kickadoo",
-      "name": { "en": "Kickadoo", "ar": "Kickadoo" },
-      "platforms": ["android", "ios", "windows", "macos", "web"]
-    },
-    {
-      "id": "vyllo_website",
-      "name": { "en": "Vyllo Website", "ar": "موقع Vyllo" },
-      "platforms": ["web"]
+      "type": "game",
+      "name": {
+        "en": "Kickadoo",
+        "ar": "Kickadoo"
+      },
+      "platforms": ["ios", "android", "huawei", "steam", "ps5", "ps4", "xbox", "other"]
     }
   ],
   "platforms": {
+    "ios": { "en": "iOS (iPhone / iPad)", "ar": "iOS (آيفون / آيباد)" },
     "android": { "en": "Android", "ar": "أندرويد" },
-    "ios": { "en": "iOS / iPadOS", "ar": "آيفون / آيباد" },
-    "windows": { "en": "Windows PC", "ar": "ويندوز" },
-    "macos": { "en": "macOS", "ar": "ماك" },
-    "web": { "en": "Web Browser", "ar": "متصفح الويب" }
+    "huawei": { "en": "Huawei AppGallery", "ar": "هواوي (AppGallery)" },
+    "steam": { "en": "PC / Steam", "ar": "كمبيوتر / ستيم (Steam)" },
+    "ps5": { "en": "PlayStation 5 (PS5)", "ar": "بلايستيشن 5 (PS5)" },
+    "ps4": { "en": "PlayStation 4 (PS4)", "ar": "بلايستيشن 4 (PS4)" },
+    "xbox": { "en": "Xbox", "ar": "إكس بوكس (Xbox)" },
+    "website": { "en": "Website / Browser", "ar": "الموقع الإلكتروني / المتصفح" },
+    "other": { "en": "Other", "ar": "أخرى" }
   },
   "categories": [
-    { "id": "crash_freeze", "en": "Crash / Freeze", "ar": "توقف أو تعليق مفاجئ" },
-    { "id": "gameplay_bug", "en": "Gameplay Bug", "ar": "خطأ في أسلوب اللعب" },
-    { "id": "ui_visual", "en": "UI / Visual Glitch", "ar": "مشكلة في الواجهة أو الرسوميات" },
-    { "id": "audio", "en": "Audio / Sound Issue", "ar": "مشكلة في الصوت" },
-    { "id": "network_account", "en": "Connection / Account", "ar": "مشكلة في الاتصال أو الحساب" },
+    { "id": "crash", "en": "Crash / Freeze", "ar": "توقف مفاجئ / تعليق" },
+    { "id": "gameplay", "en": "Gameplay Bug", "ar": "مشكلة في اللعب" },
+    { "id": "visual", "en": "Visual / UI Glitch", "ar": "مشكلة في الواجهة أو الرسومات" },
+    { "id": "audio", "en": "Audio / Sound", "ar": "مشكلة في الصوت" },
+    { "id": "account", "en": "Account / Purchases", "ar": "الحساب / المشتريات" },
+    { "id": "localization", "en": "Text / Translation", "ar": "النصوص / الترجمة" },
     { "id": "other", "en": "Other", "ar": "أخرى" }
   ]
 }
