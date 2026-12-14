@@ -320,7 +320,7 @@
     <div class="card">
       <div id="formSection">
         <h1 id="titleText">Report a Bug</h1>
-        <p id="subtitleText" class="subtitle">Help the Vyllo Games team squash bugs faster by sharing what happened.</p>
+        <p id="subtitleText" class="subtitle">Encountered an issue on our website or in a Vyllo game? Share the details below so our team can investigate and resolve it.</p>
 
         <div id="errorBanner" class="error-banner hidden"></div>
 
@@ -446,7 +446,7 @@
         toggle: "العربية",
         brandTitle: "Vyllo Games Bug Reporting",
         title: "Report a Bug",
-        subtitle: "Help the Vyllo Games team squash bugs faster by sharing what happened.",
+        subtitle: "Encountered an issue on our website or in a Vyllo game? Share the details below so our team can investigate and resolve it.",
         product: "Game / Product *",
         platform: "Platform *",
         category: "Issue Type *",
@@ -491,7 +491,7 @@
         toggle: "English",
         brandTitle: "الإبلاغ عن أخطاء Vyllo Games",
         title: "الإبلاغ عن مشكلة",
-        subtitle: "ساعد فريق Vyllo Games في تحسين ألعابنا عبر مشاركة تفاصيل المشكلة.",
+        subtitle: "واجهت مشكلة في موقعنا أو في إحدى ألعاب Vyllo؟ شاركنا التفاصيل أدناه ليتمكن فريقنا من التحقق منها وحلها.",
         product: "اللعبة / المنتج *",
         platform: "المنصة *",
         category: "نوع المشكلة *",
@@ -557,12 +557,6 @@
       if (params.get("url")) {
         document.getElementById("pageUrlInput").value = params.get("url");
       }
-      const ua = navigator.userAgent || "";
-      const osInput = document.getElementById("osInput");
-      if (/Android\s([\d.]+)/i.test(ua)) osInput.value = `Android ${RegExp.$1}`;
-      else if (/OS\s([\d_]+)\slike Mac OS X/i.test(ua)) osInput.value = `iOS ${RegExp.$1.replace(/_/g, ".")}`;
-      else if (/Windows NT 10\.0/i.test(ua)) osInput.value = "Windows 10/11";
-      else if (/Mac OS X\s([\d_]+)/i.test(ua)) osInput.value = `macOS ${RegExp.$1.replace(/_/g, ".")}`;
     }
 
     async function loadConfig() {
