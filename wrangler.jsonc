@@ -10,14 +10,14 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "your-d1-database-name",
-      "database_id": "your-d1-database-uuid"
+      "database_name": "vyllo-bug-db",
+      "database_id": "fdc73d19-2634-4ef7-a383-5f27041c2c92"
     }
   ],
   "r2_buckets": [
     {
       "binding": "MEDIA_BUCKET",
-      "bucket_name": "your-r2-bucket-name"
+      "bucket_name": "vyllo-bug-media"
     }
   ]
 }
