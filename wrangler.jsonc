@@ -6,5 +6,18 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "your-d1-database-name",
+      "database_id": "your-d1-database-uuid"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "your-r2-bucket-name"
+    }
+  ]
 }
