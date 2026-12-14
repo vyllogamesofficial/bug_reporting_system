@@ -28,7 +28,7 @@ export default {
       return handleBugSubmission(request, env, ctx, url.origin);
     }
 
-    // 2. Admin Authentication & Management API
+    // 2. Admin Authentication & Triage API
     if (pathname === "/api/v1/admin/login" && request.method === "POST") {
       return handleAdminLogin(request, env);
     }
@@ -95,7 +95,13 @@ export default {
       return new Response(object.body, { headers });
     }
 
-    // 4. Serve Static Assets in ./public (automatically maps /admin -> admin.html)
+    // 4. Clean /admin Route -> serves public/admin.html
+    if (pathname === "/admin" || pathname === "/admin/") {
+      const adminUrl = new URL("/admin.html", url.origin);
+      return env.ASSETS.fetch(new Request(adminUrl, request));
+    }
+
+    // 5. Fallback to Static Assets in ./public
     return env.ASSETS.fetch(request);
   }
 };
@@ -105,7 +111,6 @@ export default {
    ========================================================================== */
 async function handleBugSubmission(request, env, ctx, origin) {
   try {
-    // A. Silent 24-Hour IP Rate Limit Check (runs before parsing heavy media)
     const clientIp = request.headers.get("CF-Connecting-IP") || "0.0.0.0";
     const ipHash = await sha256Hex(`${clientIp}:${env.ADMIN_PASSWORD || "vyllo-salt"}`);
 
@@ -122,15 +127,12 @@ async function handleBugSubmission(request, env, ctx, origin) {
       return jsonResponse({ error: "rate_limited" }, 429);
     }
 
-    // B. Parse Multipart Form Data
     const formData = await request.formData();
 
-    // Honeypot check (if filled, pretend success so bots don't retry)
     if (String(formData.get("website_confirm") || "").trim() !== "") {
       return jsonResponse({ ticket_code: "VYL-2026-0000" }, 201);
     }
 
-    // C. Verify Cloudflare Turnstile Token
     const turnstileToken = String(formData.get("cf-turnstile-response") || "");
     if (!turnstileToken) {
       return jsonResponse({ error: "captcha_missing" }, 400);
@@ -148,7 +150,6 @@ async function handleBugSubmission(request, env, ctx, origin) {
       );
     }
 
-    // D. Validate Core Text Fields
     const productId = sanitizeText(formData.get("product_id"), 50);
     const platform = sanitizeText(formData.get("platform"), 30);
     const category = sanitizeText(formData.get("category"), 40);
@@ -170,16 +171,13 @@ async function handleBugSubmission(request, env, ctx, origin) {
       return jsonResponse({ error: "missing_description_or_voice" }, 400);
     }
 
-    // E. Generate Unique Ticket Code (e.g., VYL-2026-4821)
     const year = new Date().getUTCFullYear();
     const randNum = Math.floor(1000 + Math.random() * 9000);
     const ticketCode = `VYL-${year}-${randNum}`;
     const folderPrefix = `${year}-${String(new Date().getUTCMonth() + 1).padStart(2, "0")}/${ticketCode}`;
 
-    // F. Validate & Upload Attachments to Cloudflare R2
     const mediaManifest = [];
 
-    // 1) Screenshots (up to 3)
     const screenshotFiles = formData.getAll("screenshots").filter(
       (f) => f && typeof f === "object" && f.size > 0
     );
@@ -200,7 +198,6 @@ async function handleBugSubmission(request, env, ctx, origin) {
       mediaManifest.push({ type: "image", key, size: file.size });
     }
 
-    // 2) Short Video (optional, max 1)
     const videoFile = formData.get("video");
     if (videoFile && typeof videoFile === "object" && videoFile.size > 0) {
       if (!ALLOWED_VIDEO_TYPES.has(videoFile.type) || videoFile.size > MAX_VIDEO_BYTES) {
@@ -214,7 +211,6 @@ async function handleBugSubmission(request, env, ctx, origin) {
       mediaManifest.push({ type: "video", key, size: videoFile.size });
     }
 
-    // 3) Voice Note (optional, max 1)
     if (hasVoice) {
       const baseMime = voiceFile.type.split(";")[0].trim();
       if (!ALLOWED_AUDIO_TYPES.has(baseMime) || voiceFile.size > MAX_AUDIO_BYTES) {
@@ -228,7 +224,6 @@ async function handleBugSubmission(request, env, ctx, origin) {
       mediaManifest.push({ type: "voice", key, size: voiceFile.size });
     }
 
-    // G. Insert Report into Cloudflare D1
     await env.DB.prepare(
       `INSERT INTO bug_reports (
         ticket_code, product_id, platform, category, description,
@@ -254,7 +249,6 @@ async function handleBugSubmission(request, env, ctx, origin) {
       )
       .run();
 
-    // H. Send Brevo Email Notification in Background (so user gets instant confirmation)
     if (env.BREVO_API_KEY) {
       ctx.waitUntil(
         sendBrevoAlert(env.BREVO_API_KEY, {
@@ -311,7 +305,7 @@ async function sendBrevoAlert(apiKey, report) {
       </p>
       <p style="margin-top: 20px;">
         <a href="${escapeHtml(report.adminUrl)}" style="background: #a855f7; color: #ffffff; text-decoration: none; padding: 10px 18px; border-radius: 6px; font-weight: bold;">
-          Open Admin Dashboard
+          Open Admin Triage Dashboard
         </a>
       </p>
     </div>
