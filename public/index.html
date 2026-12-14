@@ -3,911 +3,227 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vyllo Games Bug Reporting</title>
+  <title>Report a Bug | Vyllo Games</title>
+  <link rel="stylesheet" href="styles.css" />
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-  <style>
-    :root {
-      --bg: #0b0d14;
-      --surface: #131624;
-      --surface-2: #1b2033;
-      --border: #2a314d;
-      --text: #f3f5fb;
-      --muted: #98a2c0;
-      --accent: #a855f7;
-      --accent-2: #3b82f6;
-      --accent-hover: #9333ea;
-      --green: #10b981;
-      --red: #ef4444;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: radial-gradient(circle at top, #191533 0%, var(--bg) 55%);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 28px 16px 64px;
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand img {
-      height: 40px;
-      width: auto;
-      display: block;
-    }
-    .brand-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      color: #e9d5ff;
-      background: linear-gradient(90deg, #e9d5ff, #93c5fd);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    @media (max-width: 480px) {
-      .brand-title { font-size: 1rem; }
-    }
-    .lang-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-weight: 600;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .lang-btn:hover {
-      border-color: var(--accent);
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 26px 22px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-    }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.5rem;
-      color: #e9d5ff;
-      background: linear-gradient(90deg, #e9d5ff, #93c5fd);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .subtitle {
-      margin: 0 0 22px;
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-    .field {
-      margin-bottom: 18px;
-    }
-    label {
-      display: block;
-      font-weight: 600;
-      font-size: 0.92rem;
-      margin-bottom: 6px;
-    }
-    .hint {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-    select, input[type="text"], input[type="email"], input[type="url"], textarea {
-      width: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      font-family: inherit;
-      font-size: 0.95rem;
-    }
-    select:focus, input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
-    }
-    textarea {
-      min-height: 115px;
-      resize: vertical;
-    }
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    @media (max-width: 560px) {
-      .row-2 { grid-template-columns: 1fr; }
-    }
-    .file-box {
-      background: var(--surface-2);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .media-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-    .btn-media {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 14px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-media:hover {
-      border-color: var(--accent);
-    }
-    .btn-media.primary-outline {
-      border-color: var(--accent-2);
-    }
-    .preview-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .preview-item {
-      position: relative;
-      width: 84px;
-      height: 84px;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: var(--surface);
-    }
-    .preview-item img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .preview-remove {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      background: rgba(11, 13, 20, 0.85);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.5);
-      border-radius: 999px;
-      width: 22px;
-      height: 22px;
-      font-size: 13px;
-      line-height: 1;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .video-preview-wrap {
-      margin-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .video-preview-wrap video {
-      max-width: 100%;
-      max-height: 200px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #000;
-    }
-    .voice-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-    .btn-voice {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--accent-2);
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-voice.recording {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: var(--red);
-      color: #fca5a5;
-    }
-    .btn-clear {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 12px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      align-self: flex-start;
-    }
-    audio {
-      width: 100%;
-      margin-top: 10px;
-      height: 38px;
-    }
-    .turnstile-wrap {
-      margin: 18px 0;
-    }
-    .btn-submit {
-      width: 100%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 13px 18px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-submit:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-    .error-banner {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fecaca;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-      font-size: 0.9rem;
-    }
-    .success-box {
-      text-align: center;
-      padding: 20px 10px;
-    }
-    .ticket-badge {
-      display: inline-block;
-      font-family: monospace;
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: #e9d5ff;
-      background: var(--surface-2);
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      padding: 10px 20px;
-      margin: 14px 0;
-    }
-    .hp-field {
-      position: absolute;
-      left: -9999px;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .hidden { display: none !important; }
-  </style>
 </head>
 <body>
-  <div class="container">
-    <div class="topbar">
+  <div class="page-wrapper">
+    <header class="topbar">
       <div class="brand">
-        <img src="/vyllo_logo.png" alt="Vyllo Games" />
-        <span id="brandTitle" class="brand-title">Vyllo Games Bug Reporting</span>
+        <img src="/vyllo_logo.png" alt="Vyllo Games" class="brand-logo" />
+        <span class="brand-sub" data-i18n="headerTitle">Bug Report Center</span>
       </div>
-      <button type="button" id="langToggle" class="lang-btn">العربية</button>
-    </div>
+      <button type="button" id="langToggle" class="btn-lang" aria-label="Switch Language">
+        العربية
+      </button>
+    </header>
 
-    <div class="card">
-      <div id="formSection">
-        <h1 id="titleText">Report a Bug</h1>
-        <p id="subtitleText" class="subtitle">Encountered an issue on our website or in a Vyllo game? Share the details below so our team can investigate and resolve it.</p>
-
-        <div id="errorBanner" class="error-banner hidden"></div>
-
-        <form id="bugForm">
-          <!-- Honeypot -->
-          <input type="text" name="website_confirm" class="hp-field" tabindex="-1" autocomplete="off" />
-          <input type="hidden" name="auto_user_agent" id="autoUserAgent" />
-
-          <div class="row-2">
-            <div class="field">
-              <label for="productSelect" id="labelProduct">Game / Product *</label>
-              <select id="productSelect" name="product_id" required></select>
-            </div>
-
-            <div class="field">
-              <label for="platformSelect" id="labelPlatform">Platform *</label>
-              <select id="platformSelect" name="platform" required></select>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="categorySelect" id="labelCategory">Issue Type *</label>
-            <select id="categorySelect" name="category" required></select>
-          </div>
-
-          <!-- Website URL (shown when vyllo_website is selected) -->
-          <div id="websiteField" class="field hidden">
-            <label for="pageUrlInput" id="labelPageUrl">Page URL</label>
-            <input type="url" id="pageUrlInput" name="page_url" placeholder="https://vyllogames.com/..." />
-          </div>
-
-          <!-- Device & OS (shown for games) -->
-          <div id="deviceFields" class="row-2">
-            <div class="field">
-              <label for="deviceInput" id="labelDevice">Device Model</label>
-              <input type="text" id="deviceInput" name="device_model" placeholder="e.g. iPhone 15, Galaxy S24, PC" />
-            </div>
-            <div class="field">
-              <label for="osInput" id="labelOs">OS Version</label>
-              <input type="text" id="osInput" name="os_version" placeholder="e.g. iOS 18, Android 15, Windows 11" />
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="descInput" id="labelDesc">What happened? *</label>
-            <textarea id="descInput" name="description" maxlength="2000" placeholder="Describe the bug and how we can reproduce it..."></textarea>
-            <div id="descHint" class="hint">Required unless you record a voice note below.</div>
-          </div>
-
-          <!-- Voice Note Recorder -->
-          <div class="field">
-            <label id="labelVoice">Voice Note (Optional)</label>
-            <div class="voice-controls">
-              <button type="button" id="recordBtn" class="btn-voice">Record Voice Note</button>
-              <button type="button" id="clearVoiceBtn" class="btn-clear hidden">Remove</button>
-              <span id="voiceStatus" class="hint"></span>
-            </div>
-            <audio id="voicePreview" class="hidden" controls></audio>
-          </div>
-
-          <!-- Photos / Screenshots (Camera + Gallery) -->
-          <div class="field">
-            <label id="labelScreenshots">Photos / Screenshots (Up to 3 images, max 5MB each)</label>
-            <div class="file-box">
-              <div class="media-actions">
-                <button type="button" id="takePhotoBtn" class="btn-media primary-outline">Take Photo</button>
-                <button type="button" id="chooseImagesBtn" class="btn-media">Choose Images</button>
-              </div>
-              <input type="file" id="cameraPhotoInput" accept="image/jpeg,image/png,image/webp" capture="environment" class="hidden" />
-              <input type="file" id="galleryImagesInput" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
-              <div id="screenshotsPreview" class="preview-grid hidden"></div>
-            </div>
-          </div>
-
-          <!-- Video (Camera + File Picker) -->
-          <div class="field">
-            <label id="labelVideo">Short Video Clip (Optional, max 30MB)</label>
-            <div class="file-box">
-              <div class="media-actions">
-                <button type="button" id="recordVideoBtn" class="btn-media primary-outline">Record Video</button>
-                <button type="button" id="chooseVideoBtn" class="btn-media">Choose Video</button>
-              </div>
-              <input type="file" id="cameraVideoInput" accept="video/mp4,video/quicktime,video/webm" capture="environment" class="hidden" />
-              <input type="file" id="galleryVideoInput" accept="video/mp4,video/quicktime,video/webm" class="hidden" />
-              <div id="videoPreviewWrap" class="video-preview-wrap hidden">
-                <video id="videoPreview" controls playsinline></video>
-                <button type="button" id="clearVideoBtn" class="btn-clear">Remove Video</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Contact -->
-          <div class="field">
-            <label for="contactInput" id="labelContact">Email (Optional)</label>
-            <input type="email" id="contactInput" name="contact_info" maxlength="120" placeholder="In case we need more details" />
-          </div>
-
-          <!-- Cloudflare Turnstile -->
-          <div class="turnstile-wrap">
-            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGp41SnsXet_1ohL" data-theme="dark"></div>
-          </div>
-
-          <button type="submit" id="submitBtn" class="btn-submit">Submit Bug Report</button>
-        </form>
+    <main class="card">
+      <div class="card-header">
+        <h1 data-i18n="pageTitle">Report a Bug</h1>
+        <p data-i18n="pageSubtitle">
+          Encountered an issue on our website or in a Vyllo game? Share the details below so our team can investigate and resolve it.
+        </p>
       </div>
 
-      <!-- Confirmation View -->
-      <div id="successSection" class="success-box hidden">
-        <h1 id="successTitle">Bug Report Received!</h1>
-        <p id="successMsg" class="subtitle">Thank you for helping improve Vyllo Games. Save your ticket reference below:</p>
-        <div id="ticketCodeDisplay" class="ticket-badge">VYL-2026-0000</div>
-        <div style="margin-top: 18px;">
-          <button type="button" id="anotherBtn" class="btn-submit" style="max-width: 280px;">Submit Another Report</button>
+      <!-- Alert Banner (Rate Limit / Validation / Server Errors) -->
+      <div id="alertBanner" class="alert hidden" role="alert"></div>
+
+      <!-- Success Screen -->
+      <section id="successView" class="success-box hidden" aria-live="polite">
+        <div class="success-icon">✓</div>
+        <h2 data-i18n="successTitle">Report Submitted</h2>
+        <p data-i18n="successBody">
+          Thank you for helping us improve Vyllo Games. Save your reference code below:
+        </p>
+        <div class="ticket-pill" id="ticketCodeDisplay">VYL-2026-0000</div>
+        <button type="button" id="resetFormBtn" class="btn-secondary" data-i18n="reportAnother">
+          Submit Another Report
+        </button>
+      </section>
+
+      <!-- Main Report Form -->
+      <form id="bugForm" novalidate>
+        <!-- Honeypot anti-spam trap (hidden from real users) -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="website_confirm">Leave empty</label>
+          <input type="text" id="website_confirm" name="website_confirm" tabindex="-1" autocomplete="off" />
         </div>
-      </div>
-    </div>
+
+        <!-- 1. Product & Platform -->
+        <div class="form-grid">
+          <div class="field">
+            <label for="productSelect" data-i18n="labelProduct">Game or Website *</label>
+            <select id="productSelect" name="product_id" required></select>
+          </div>
+
+          <div class="field">
+            <label for="platformSelect" data-i18n="labelPlatform">Platform *</label>
+            <select id="platformSelect" name="platform" required></select>
+          </div>
+        </div>
+
+        <!-- 2. Bug Category Pills -->
+        <div class="field">
+          <label data-i18n="labelCategory">Issue Type *</label>
+          <div id="categoryGroup" class="pill-group" role="radiogroup"></div>
+        </div>
+
+        <!-- 3A. Conditional: Website URL -->
+        <div id="webFields" class="field hidden">
+          <label for="pageUrlInput" data-i18n="labelPageUrl">Page URL Where Issue Happened *</label>
+          <input
+            type="url"
+            id="pageUrlInput"
+            name="page_url"
+            placeholder="https://vyllogames.com/..."
+          />
+        </div>
+
+        <!-- 3B. Conditional: Device & OS -->
+        <div id="gameFields" class="form-grid">
+          <div class="field">
+            <label for="deviceModelInput" data-i18n="labelDeviceModel">Device Model *</label>
+            <input
+              type="text"
+              id="deviceModelInput"
+              name="device_model"
+              placeholder="e.g. iPhone 15 / Galaxy S24"
+            />
+          </div>
+
+          <div class="field">
+            <label for="osVersionInput" data-i18n="labelOsVersion">OS Version *</label>
+            <input
+              type="text"
+              id="osVersionInput"
+              name="os_version"
+              placeholder="e.g. iOS 18.2 / Android 15"
+            />
+          </div>
+        </div>
+
+        <!-- 4. Description OR Voice Note -->
+        <div class="field">
+          <div class="label-row">
+            <label for="descriptionInput" data-i18n="labelDescription">
+              Describe What Happened
+            </label>
+            <span class="hint" data-i18n="descOrVoiceHint">Write a description or record a voice note below</span>
+          </div>
+          <textarea
+            id="descriptionInput"
+            name="description"
+            rows="4"
+            maxlength="2000"
+            data-i18n-placeholder="placeholderDescription"
+            placeholder="What were you doing when the bug happened? What did you expect to happen?"
+          ></textarea>
+        </div>
+
+        <!-- Voice Recorder Box -->
+        <div class="field">
+          <label data-i18n="labelVoice">Voice Note (Optional, max 60s)</label>
+          <div class="voice-box" id="voiceBox">
+            <button type="button" id="recordBtn" class="btn-record">
+              <span class="rec-dot"></span>
+              <span id="recordBtnText" data-i18n="btnStartRecord">Record Voice Note</span>
+            </button>
+            <span id="recordTimer" class="timer hidden">00:00 / 01:00</span>
+
+            <div id="audioPreviewWrap" class="audio-preview hidden">
+              <audio id="audioPreview" controls playsinline></audio>
+              <button type="button" id="deleteAudioBtn" class="btn-icon-danger" data-i18n="btnRemove">
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Screenshots & Short Video -->
+        <div class="form-grid">
+          <div class="field">
+            <label for="screenshotsInput" data-i18n="labelScreenshots">
+              Screenshots (Up to 3 images, max 5MB each)
+            </label>
+            <label class="dropzone" for="screenshotsInput">
+              <input
+                type="file"
+                id="screenshotsInput"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+              />
+              <span data-i18n="dropScreenshots">Choose from Gallery (JPG, PNG, WebP)</span>
+            </label>
+            <label class="btn-camera" for="cameraPhotoInput">
+              <input
+                type="file"
+                id="cameraPhotoInput"
+                accept="image/jpeg,image/png,image/webp"
+                capture="environment"
+              />
+              <span>📷</span>
+              <span data-i18n="btnTakePhoto">Take Photo with Camera</span>
+            </label>
+            <div id="screenshotPreviews" class="thumb-grid"></div>
+          </div>
+
+          <div class="field">
+            <label for="videoInput" data-i18n="labelVideo">
+              Short Video (1 clip, max 30MB)
+            </label>
+            <label class="dropzone" for="videoInput">
+              <input
+                type="file"
+                id="videoInput"
+                accept="video/mp4,video/quicktime,video/webm"
+              />
+              <span data-i18n="dropVideo">Choose from Gallery (MP4, MOV, WebM)</span>
+            </label>
+            <label class="btn-camera" for="cameraVideoInput">
+              <input
+                type="file"
+                id="cameraVideoInput"
+                accept="video/mp4,video/quicktime,video/webm"
+                capture="environment"
+              />
+              <span>🎥</span>
+              <span data-i18n="btnRecordVideo">Record Video with Camera</span>
+            </label>
+            <div id="videoPreviewWrap" class="file-chip-wrap"></div>
+          </div>
+        </div>
+
+        <!-- 6. Optional Contact -->
+        <div class="field">
+          <label for="contactInput" data-i18n="labelContact">
+            Email for Follow-Up (Optional)
+          </label>
+          <input
+            type="email"
+            id="contactInput"
+            name="contact_info"
+            placeholder="player@example.com"
+          />
+        </div>
+
+        <!-- 7. Cloudflare Turnstile Widget -->
+        <div class="field">
+          <div
+            class="cf-turnstile"
+            data-sitekey="0x4AAAAAAGp41SnsXet_1ohL"
+            data-theme="dark"
+          ></div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-primary" data-i18n="btnSubmit">
+          Submit Bug Report
+        </button>
+      </form>
+    </main>
   </div>
 
-  <script>
-    const i18n = {
-      en: {
-        dir: "ltr",
-        toggle: "العربية",
-        brandTitle: "Vyllo Games Bug Reporting",
-        title: "Report a Bug",
-        subtitle: "Encountered an issue on our website or in a Vyllo game? Share the details below so our team can investigate and resolve it.",
-        product: "Game / Product *",
-        platform: "Platform *",
-        category: "Issue Type *",
-        pageUrl: "Page URL",
-        device: "Device Model",
-        devicePh: "e.g. iPhone 15, Galaxy S24, PC",
-        os: "OS Version",
-        osPh: "e.g. iOS 18, Android 15, Windows 11",
-        desc: "What happened? *",
-        descPh: "Describe the bug and how we can reproduce it...",
-        descHint: "Required unless you record a voice note below.",
-        voice: "Voice Note (Optional)",
-        recStart: "Record Voice Note",
-        recStop: "Stop Recording",
-        recClear: "Remove",
-        recReady: "Voice note attached",
-        recRecording: "Recording... tap Stop when finished",
-        recUnsupported: "Microphone recording is not supported on this browser.",
-        screenshots: "Photos / Screenshots (Up to 3 images, max 5MB each)",
-        takePhoto: "Take Photo",
-        chooseImages: "Choose Images",
-        video: "Short Video Clip (Optional, max 30MB)",
-        recordVideo: "Record Video",
-        chooseVideo: "Choose Video",
-        removeVideo: "Remove Video",
-        contact: "Email (Optional)",
-        contactPh: "In case we need more details",
-        submit: "Submit Bug Report",
-        submitting: "Submitting...",
-        successTitle: "Bug Report Received!",
-        successMsg: "Thank you for helping improve Vyllo Games. Save your ticket reference below:",
-        another: "Submit Another Report",
-        errMissingDesc: "Please write a description or record a voice note.",
-        errCaptcha: "Please complete the security check before submitting.",
-        errRateLimit: "Daily report limit reached (3 reports per 24 hours). Please try again tomorrow.",
-        errScreenshots: "You can attach up to 3 images (JPG, PNG, or WebP, max 5MB each).",
-        errVideo: "Video must be MP4, MOV, or WebM under 30MB.",
-        errGeneric: "Something went wrong while submitting your report. Please try again."
-      },
-      ar: {
-        dir: "rtl",
-        toggle: "English",
-        brandTitle: "الإبلاغ عن أخطاء Vyllo Games",
-        title: "الإبلاغ عن مشكلة",
-        subtitle: "واجهت مشكلة في موقعنا أو في إحدى ألعاب Vyllo؟ شاركنا التفاصيل أدناه ليتمكن فريقنا من التحقق منها وحلها.",
-        product: "اللعبة / المنتج *",
-        platform: "المنصة *",
-        category: "نوع المشكلة *",
-        pageUrl: "رابط الصفحة",
-        device: "نوع الجهاز",
-        devicePh: "مثال: iPhone 15, Galaxy S24, PC",
-        os: "إصدار النظام",
-        osPh: "مثال: iOS 18, Android 15, Windows 11",
-        desc: "ماذا حدث؟ *",
-        descPh: "اشرح المشكلة وكيفية حدوثها...",
-        descHint: "مطلوب ما لم تقم بتسجيل ملاحظة صوتية أدناه.",
-        voice: "ملاحظة صوتية (اختياري)",
-        recStart: "تسجيل ملاحظة صوتية",
-        recStop: "إيقاف التسجيل",
-        recClear: "حذف",
-        recReady: "تم إرفاق الملاحظة الصوتية",
-        recRecording: "جارٍ التسجيل... اضغط إيقاف عند الانتهاء",
-        recUnsupported: "تسجيل الصوت غير مدعوم في هذا المتصفح.",
-        screenshots: "صور / لقطات شاشة (حتى 3 صور، بحد أقصى 5 ميجابايت للصورة)",
-        takePhoto: "التقاط صورة",
-        chooseImages: "اختيار صور",
-        video: "مقطع فيديو قصير (اختياري، بحد أقصى 30 ميجابايت)",
-        recordVideo: "تصوير فيديو",
-        chooseVideo: "اختيار فيديو",
-        removeVideo: "حذف الفيديو",
-        contact: "البريد الإلكتروني (اختياري)",
-        contactPh: "في حال احتجنا لتفاصيل إضافية",
-        submit: "إرسال البلاغ",
-        submitting: "جارٍ الإرسال...",
-        successTitle: "تم استلام بلاغك بنجاح!",
-        successMsg: "شكراً لمساعدتك في تطوير ألعاب Vyllo Games. احتفظ برقم التذكرة أدناه:",
-        another: "إرسال بلاغ آخر",
-        errMissingDesc: "يرجى كتابة وصف للمشكلة أو تسجيل ملاحظة صوتية.",
-        errCaptcha: "يرجى إكمال التحقق الأمني قبل الإرسال.",
-        errRateLimit: "لقد وصلت للحد اليومي للبلاغات (3 بلاغات كل 24 ساعة). يرجى المحاولة غداً.",
-        errScreenshots: "يمكنك إرفاق 3 صور كحد أقصى (JPG أو PNG أو WebP بحجم أقل من 5 ميجابايت).",
-        errVideo: "يجب أن يكون الفيديو بصيغة MP4 أو MOV أو WebM وبحجم أقل من 30 ميجابايت.",
-        errGeneric: "حدث خطأ أثناء إرسال البلاغ. يرجى المحاولة مرة أخرى."
-      }
-    };
-
-    let currentLang = "en";
-    let configData = { products: [], platforms: {}, categories: [] };
-    let mediaRecorder = null;
-    let recordedChunks = [];
-    let voiceBlob = null;
-    let selectedScreenshots = [];
-    let selectedVideo = null;
-
-    const productSelect = document.getElementById("productSelect");
-    const platformSelect = document.getElementById("platformSelect");
-    const categorySelect = document.getElementById("categorySelect");
-
-    document.addEventListener("DOMContentLoaded", async () => {
-      document.getElementById("autoUserAgent").value = navigator.userAgent || "";
-      prefillEnvironment();
-      await loadConfig();
-      applyLanguage("en");
-    });
-
-    function prefillEnvironment() {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("url")) {
-        document.getElementById("pageUrlInput").value = params.get("url");
-      }
-    }
-
-    async function loadConfig() {
-      const res = await fetch("/games-config.json", { cache: "no-store" });
-      if (res.ok) {
-        configData = await res.json();
-      }
-    }
-
-    document.getElementById("langToggle").addEventListener("click", () => {
-      applyLanguage(currentLang === "en" ? "ar" : "en");
-    });
-
-    function applyLanguage(lang) {
-      currentLang = lang;
-      const t = i18n[lang];
-      document.documentElement.lang = lang;
-      document.documentElement.dir = t.dir;
-      document.title = t.brandTitle;
-
-      document.getElementById("langToggle").textContent = t.toggle;
-      document.getElementById("brandTitle").textContent = t.brandTitle;
-      document.getElementById("titleText").textContent = t.title;
-      document.getElementById("subtitleText").textContent = t.subtitle;
-      document.getElementById("labelProduct").textContent = t.product;
-      document.getElementById("labelPlatform").textContent = t.platform;
-      document.getElementById("labelCategory").textContent = t.category;
-      document.getElementById("labelPageUrl").textContent = t.pageUrl;
-      document.getElementById("labelDevice").textContent = t.device;
-      document.getElementById("deviceInput").placeholder = t.devicePh;
-      document.getElementById("labelOs").textContent = t.os;
-      document.getElementById("osInput").placeholder = t.osPh;
-      document.getElementById("labelDesc").textContent = t.desc;
-      document.getElementById("descInput").placeholder = t.descPh;
-      document.getElementById("descHint").textContent = t.descHint;
-      document.getElementById("labelVoice").textContent = t.voice;
-      document.getElementById("clearVoiceBtn").textContent = t.recClear;
-      document.getElementById("labelScreenshots").textContent = t.screenshots;
-      document.getElementById("takePhotoBtn").textContent = t.takePhoto;
-      document.getElementById("chooseImagesBtn").textContent = t.chooseImages;
-      document.getElementById("labelVideo").textContent = t.video;
-      document.getElementById("recordVideoBtn").textContent = t.recordVideo;
-      document.getElementById("chooseVideoBtn").textContent = t.chooseVideo;
-      document.getElementById("clearVideoBtn").textContent = t.removeVideo;
-      document.getElementById("labelContact").textContent = t.contact;
-      document.getElementById("contactInput").placeholder = t.contactPh;
-      document.getElementById("submitBtn").textContent = t.submit;
-      document.getElementById("successTitle").textContent = t.successTitle;
-      document.getElementById("successMsg").textContent = t.successMsg;
-      document.getElementById("anotherBtn").textContent = t.another;
-
-      if (!mediaRecorder || mediaRecorder.state !== "recording") {
-        document.getElementById("recordBtn").textContent = t.recStart;
-        if (voiceBlob) document.getElementById("voiceStatus").textContent = t.recReady;
-      }
-
-      renderDropdowns();
-    }
-
-    function renderDropdowns() {
-      const prevProduct = productSelect.value;
-      const prevPlatform = platformSelect.value;
-      const prevCategory = categorySelect.value;
-
-      productSelect.innerHTML = "";
-      (configData.products || []).forEach((p) => {
-        const opt = document.createElement("option");
-        opt.value = p.id;
-        opt.textContent = p.name?.[currentLang] || p.name?.en || p.id;
-        productSelect.appendChild(opt);
-      });
-      if (prevProduct) productSelect.value = prevProduct;
-
-      updatePlatformsForProduct(prevPlatform);
-
-      categorySelect.innerHTML = "";
-      (configData.categories || []).forEach((c) => {
-        const opt = document.createElement("option");
-        opt.value = c.id;
-        opt.textContent = c[currentLang] || c.en || c.id;
-        categorySelect.appendChild(opt);
-      });
-      if (prevCategory) categorySelect.value = prevCategory;
-    }
-
-    productSelect.addEventListener("change", () => updatePlatformsForProduct());
-
-    function updatePlatformsForProduct(preferredPlatform) {
-      const selectedId = productSelect.value;
-      const product = (configData.products || []).find((p) => p.id === selectedId);
-      const allowed = product?.platforms || Object.keys(configData.platforms || {});
-
-      platformSelect.innerHTML = "";
-      allowed.forEach((platId) => {
-        const opt = document.createElement("option");
-        opt.value = platId;
-        opt.textContent = configData.platforms?.[platId]?.[currentLang] || platId;
-        platformSelect.appendChild(opt);
-      });
-      if (preferredPlatform && allowed.includes(preferredPlatform)) {
-        platformSelect.value = preferredPlatform;
-      }
-
-      const isWebsite = selectedId === "vyllo_website";
-      document.getElementById("websiteField").classList.toggle("hidden", !isWebsite);
-      document.getElementById("deviceFields").classList.toggle("hidden", isWebsite);
-    }
-
-    // Photos / Screenshots (Camera + Gallery)
-    const cameraPhotoInput = document.getElementById("cameraPhotoInput");
-    const galleryImagesInput = document.getElementById("galleryImagesInput");
-    const screenshotsPreview = document.getElementById("screenshotsPreview");
-
-    document.getElementById("takePhotoBtn").addEventListener("click", () => cameraPhotoInput.click());
-    document.getElementById("chooseImagesBtn").addEventListener("click", () => galleryImagesInput.click());
-
-    function addImages(fileList) {
-      const t = i18n[currentLang];
-      const files = Array.from(fileList || []);
-      if (!files.length) return;
-
-      for (const file of files) {
-        if (selectedScreenshots.length >= 3) {
-          showError(t.errScreenshots);
-          break;
-        }
-        if (file.size > 5 * 1024 * 1024) {
-          showError(t.errScreenshots);
-          continue;
-        }
-        selectedScreenshots.push(file);
-      }
-      renderScreenshotPreviews();
-    }
-
-    cameraPhotoInput.addEventListener("change", () => {
-      addImages(cameraPhotoInput.files);
-      cameraPhotoInput.value = "";
-    });
-
-    galleryImagesInput.addEventListener("change", () => {
-      addImages(galleryImagesInput.files);
-      galleryImagesInput.value = "";
-    });
-
-    function renderScreenshotPreviews() {
-      screenshotsPreview.innerHTML = "";
-      if (!selectedScreenshots.length) {
-        screenshotsPreview.classList.add("hidden");
-        return;
-      }
-      screenshotsPreview.classList.remove("hidden");
-
-      selectedScreenshots.forEach((file, idx) => {
-        const item = document.createElement("div");
-        item.className = "preview-item";
-
-        const img = document.createElement("img");
-        img.src = URL.createObjectURL(file);
-        img.alt = file.name || "Photo";
-
-        const rmBtn = document.createElement("button");
-        rmBtn.type = "button";
-        rmBtn.className = "preview-remove";
-        rmBtn.textContent = "×";
-        rmBtn.addEventListener("click", () => {
-          selectedScreenshots.splice(idx, 1);
-          renderScreenshotPreviews();
-        });
-
-        item.appendChild(img);
-        item.appendChild(rmBtn);
-        screenshotsPreview.appendChild(item);
-      });
-    }
-
-    // Video (Camera + File Picker)
-    const cameraVideoInput = document.getElementById("cameraVideoInput");
-    const galleryVideoInput = document.getElementById("galleryVideoInput");
-    const videoPreviewWrap = document.getElementById("videoPreviewWrap");
-    const videoPreview = document.getElementById("videoPreview");
-
-    document.getElementById("recordVideoBtn").addEventListener("click", () => cameraVideoInput.click());
-    document.getElementById("chooseVideoBtn").addEventListener("click", () => galleryVideoInput.click());
-
-    function setVideoFile(file) {
-      if (!file) return;
-      if (file.size > 30 * 1024 * 1024) {
-        showError(i18n[currentLang].errVideo);
-        return;
-      }
-      selectedVideo = file;
-      videoPreview.src = URL.createObjectURL(file);
-      videoPreviewWrap.classList.remove("hidden");
-    }
-
-    cameraVideoInput.addEventListener("change", () => {
-      setVideoFile(cameraVideoInput.files[0]);
-      cameraVideoInput.value = "";
-    });
-
-    galleryVideoInput.addEventListener("change", () => {
-      setVideoFile(galleryVideoInput.files[0]);
-      galleryVideoInput.value = "";
-    });
-
-    document.getElementById("clearVideoBtn").addEventListener("click", () => {
-      selectedVideo = null;
-      videoPreview.src = "";
-      videoPreviewWrap.classList.add("hidden");
-    });
-
-    // Voice Recording
-    const recordBtn = document.getElementById("recordBtn");
-    const clearVoiceBtn = document.getElementById("clearVoiceBtn");
-    const voicePreview = document.getElementById("voicePreview");
-    const voiceStatus = document.getElementById("voiceStatus");
-
-    recordBtn.addEventListener("click", async () => {
-      const t = i18n[currentLang];
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        return;
-      }
-
-      if (!navigator.mediaDevices?.getUserMedia) {
-        voiceStatus.textContent = t.recUnsupported;
-        return;
-      }
-
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recordedChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data.size > 0) recordedChunks.push(e.data);
-        };
-
-        mediaRecorder.onstop = () => {
-          stream.getTracks().forEach((tr) => tr.stop());
-          const mime = mediaRecorder.mimeType || "audio/webm";
-          voiceBlob = new Blob(recordedChunks, { type: mime });
-          voicePreview.src = URL.createObjectURL(voiceBlob);
-          voicePreview.classList.remove("hidden");
-          clearVoiceBtn.classList.remove("hidden");
-          recordBtn.classList.remove("recording");
-          recordBtn.textContent = i18n[currentLang].recStart;
-          voiceStatus.textContent = i18n[currentLang].recReady;
-        };
-
-        mediaRecorder.start();
-        recordBtn.classList.add("recording");
-        recordBtn.textContent = t.recStop;
-        voiceStatus.textContent = t.recRecording;
-      } catch {
-        voiceStatus.textContent = t.recUnsupported;
-      }
-    });
-
-    clearVoiceBtn.addEventListener("click", () => {
-      voiceBlob = null;
-      voicePreview.src = "";
-      voicePreview.classList.add("hidden");
-      clearVoiceBtn.classList.add("hidden");
-      voiceStatus.textContent = "";
-    });
-
-    // Submit Form
-    document.getElementById("bugForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const t = i18n[currentLang];
-      const errorBanner = document.getElementById("errorBanner");
-      errorBanner.classList.add("hidden");
-
-      const desc = document.getElementById("descInput").value.trim();
-      if (!desc && !voiceBlob) {
-        showError(t.errMissingDesc);
-        return;
-      }
-
-      const formData = new FormData(e.target);
-      formData.set("locale", currentLang);
-
-      selectedScreenshots.forEach((file) => {
-        formData.append("screenshots", file, file.name || "photo.jpg");
-      });
-
-      if (selectedVideo) {
-        formData.set("video", selectedVideo, selectedVideo.name || "video.mp4");
-      }
-
-      if (voiceBlob) {
-        const ext = voiceBlob.type.includes("mp4") ? "m4a" : "webm";
-        formData.set("voice_note", voiceBlob, `voice.${ext}`);
-      }
-
-      if (!formData.get("cf-turnstile-response")) {
-        showError(t.errCaptcha);
-        return;
-      }
-
-      const submitBtn = document.getElementById("submitBtn");
-      submitBtn.disabled = true;
-      submitBtn.textContent = t.submitting;
-
-      try {
-        const res = await fetch("/api/v1/bug-reports", {
-          method: "POST",
-          body: formData
-        });
-        const data = await res.json().catch(() => ({}));
-
-        if (res.ok && data.ticket_code) {
-          document.getElementById("ticketCodeDisplay").textContent = data.ticket_code;
-          document.getElementById("formSection").classList.add("hidden");
-          document.getElementById("successSection").classList.remove("hidden");
-        } else if (res.status === 429 || data.error === "rate_limited") {
-          showError(t.errRateLimit);
-        } else if (data.error === "captcha_failed" || data.error === "captcha_missing") {
-          showError(t.errCaptcha);
-        } else {
-          showError(t.errGeneric);
-        }
-      } catch {
-        showError(t.errGeneric);
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = t.submit;
-        if (window.turnstile) window.turnstile.reset();
-      }
-    });
-
-    document.getElementById("anotherBtn").addEventListener("click", () => {
-      document.getElementById("bugForm").reset();
-      clearVoiceBtn.click();
-      document.getElementById("clearVideoBtn").click();
-      selectedScreenshots = [];
-      renderScreenshotPreviews();
-      prefillEnvironment();
-      renderDropdowns();
-      document.getElementById("successSection").classList.add("hidden");
-      document.getElementById("formSection").classList.remove("hidden");
-    });
-
-    function showError(msg) {
-      const el = document.getElementById("errorBanner");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
