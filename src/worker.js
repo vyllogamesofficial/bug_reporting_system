@@ -4,6 +4,8 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 30 * 1024 * 1024;
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 const ADMIN_SESSION_TTL_SECONDS = 15 * 60; // 15 minutes
+const SHARED_MEDIA_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days for shared dev links
+const ALLOWED_SHARE_DOMAIN = "@vyllogames.com";
 
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const ALLOWED_VIDEO_TYPES = new Set(["video/mp4", "video/quicktime", "video/webm"]);
@@ -39,6 +41,7 @@ export default {
       if (!(await isAdminAuthenticated(request, env))) {
         return jsonResponse({ error: "Unauthorized" }, 401);
       }
+      await ensureAdminNotesColumn(env.DB);
       const res = await handleAdminListReports(url, env);
       return refreshAdminCookie(res, env);
     }
@@ -47,17 +50,41 @@ export default {
       if (!(await isAdminAuthenticated(request, env))) {
         return jsonResponse({ error: "Unauthorized" }, 401);
       }
+      await ensureAdminNotesColumn(env.DB);
       const id = pathname.split("/").pop();
-      const res = await handleAdminUpdateStatus(id, request, env);
+      const res = await handleAdminUpdateReport(id, request, env);
+      return refreshAdminCookie(res, env);
+    }
+
+    if (pathname.startsWith("/api/v1/admin/reports/") && request.method === "DELETE") {
+      if (!(await isAdminAuthenticated(request, env))) {
+        return jsonResponse({ error: "Unauthorized" }, 401);
+      }
+      const id = pathname.split("/").pop();
+      const res = await handleAdminDeleteReport(id, env);
+      return refreshAdminCookie(res, env);
+    }
+
+    if (/^\/api\/v1\/admin\/reports\/\d+\/share$/.test(pathname) && request.method === "POST") {
+      if (!(await isAdminAuthenticated(request, env))) {
+        return jsonResponse({ error: "Unauthorized" }, 401);
+      }
+      await ensureAdminNotesColumn(env.DB);
+      const id = pathname.split("/")[5];
+      const res = await handleAdminShareReport(id, request, env, url.origin);
       return refreshAdminCookie(res, env);
     }
 
     // 3. Protected Media Streaming from Cloudflare R2 (/media/<key>)
     if (pathname.startsWith("/media/") && request.method === "GET") {
-      if (!(await isAdminAuthenticated(request, env))) {
+      const key = decodeURIComponent(pathname.slice("/media/".length));
+      const isAdmin = await isAdminAuthenticated(request, env);
+      const isValidShareLink = isAdmin ? false : await verifySignedMediaUrl(url, key, env);
+
+      if (!isAdmin && !isValidShareLink) {
         return new Response("Unauthorized", { status: 401 });
       }
-      const key = decodeURIComponent(pathname.slice("/media/".length));
+
       const object = await env.MEDIA_BUCKET.get(key);
       if (!object) return new Response("Not Found", { status: 404 });
 
@@ -74,7 +101,7 @@ export default {
 };
 
 /* ==========================================================================
-1. BUG SUBMISSION HANDLER
+   1. BUG SUBMISSION HANDLER
    ========================================================================== */
 async function handleBugSubmission(request, env, ctx, origin) {
   try {
@@ -255,7 +282,7 @@ async function handleBugSubmission(request, env, ctx, origin) {
 }
 
 /* ==========================================================================
-2. BREVO TRANSACTIONAL EMAIL ALERT
+   2. BREVO TRANSACTIONAL EMAIL ALERTS
    ========================================================================== */
 async function sendBrevoAlert(apiKey, report) {
   const envDetails =
@@ -306,9 +333,112 @@ async function sendBrevoAlert(apiKey, report) {
   });
 }
 
+async function sendDeveloperShareEmail(apiKey, payload) {
+  const {
+    recipientEmail,
+    ticket,
+    productLabel,
+    platformLabel,
+    categoryLabel,
+    devMessage,
+    signedAttachments,
+    adminUrl
+  } = payload;
+
+  const envDetails =
+    ticket.product_id === "vyllo_website"
+      ? `Page URL: ${ticket.page_url || "N/A"}`
+      : `Device: ${ticket.device_model || "N/A"} | OS: ${ticket.os_version || "N/A"}`;
+
+  const attachmentsHtml = signedAttachments.length
+    ? `<ul style="padding-left: 18px; margin: 6px 0 16px;">
+        ${signedAttachments
+          .map(
+            (item, idx) =>
+              `<li style="margin-bottom: 6px;">
+                <a href="${escapeHtml(item.url)}" style="color: #a855f7; font-weight: bold;">
+                  View ${escapeHtml(item.type.toUpperCase())} #${idx + 1}
+                </a>
+                <span style="color: #6b7280; font-size: 12px;"> (link valid for 7 days)</span>
+              </li>`
+          )
+          .join("")}
+      </ul>`
+    : `<p style="color: #6b7280; font-size: 14px;">No media attachments.</p>`;
+
+  const combinedNotes = [ticket.admin_notes, devMessage]
+    .map((v) => String(v || "").trim())
+    .filter(Boolean)
+    .join("\n\n");
+
+  const notesHtml = combinedNotes
+    ? `<div style="background: #faf5ff; border: 1px solid #e9d5ff; padding: 12px 14px; border-radius: 6px; margin: 14px 0;">
+        <strong style="color: #7e22ce; display: block; margin-bottom: 4px;">Admin / QA Notes:</strong>
+        <div style="white-space: pre-wrap; color: #1f2937; font-size: 14px;">${escapeHtml(combinedNotes)}</div>
+      </div>`
+    : "";
+
+  const htmlContent = `
+    <div style="font-family: Arial, sans-serif; max-width: 620px; color: #1f2937;">
+      <h2 style="color: #a855f7; margin-bottom: 4px;">Shared Bug Ticket: ${escapeHtml(ticket.ticket_code)}</h2>
+      <p style="margin-top: 0; color: #6b7280;">
+        <strong>Product:</strong> ${escapeHtml(productLabel)} &bull;
+        <strong>Platform:</strong> ${escapeHtml(platformLabel)} &bull;
+        <strong>Type:</strong> ${escapeHtml(categoryLabel)} &bull;
+        <strong>Status:</strong> ${escapeHtml(ticket.status)}
+      </p>
+      <p style="background: #f3f4f6; padding: 10px 14px; border-radius: 6px; font-size: 14px;">
+        ${escapeHtml(envDetails)}<br/>
+        <strong>Reported:</strong> ${escapeHtml(ticket.created_at)} UTC (${escapeHtml((ticket.locale || "en").toUpperCase())})<br/>
+        <strong>Player Contact:</strong> ${escapeHtml(ticket.contact_info || "Not provided")}
+      </p>
+      ${notesHtml}
+      <p><strong>Player Description:</strong></p>
+      <blockquote style="border-left: 3px solid #a855f7; margin: 0 0 16px; padding-left: 12px; color: #374151; white-space: pre-wrap;">
+        ${ticket.description ? escapeHtml(ticket.description) : "<em>(No text description — check attached voice note)</em>"}
+      </blockquote>
+      <p style="margin-bottom: 4px;"><strong>Attachments (${signedAttachments.length}):</strong></p>
+      ${attachmentsHtml}
+      <p style="margin-top: 20px;">
+        <a href="${escapeHtml(adminUrl)}" style="background: #a855f7; color: #ffffff; text-decoration: none; padding: 10px 18px; border-radius: 6px; font-weight: bold;">
+          Open Admin Dashboard
+        </a>
+      </p>
+    </div>
+  `;
+
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      "api-key": apiKey,
+      "content-type": "application/json",
+      accept: "application/json"
+    },
+    body: JSON.stringify({
+      sender: { name: "Vyllo Bug Reporter", email: "bug-report@vyllogames.com" },
+      to: [{ email: recipientEmail }],
+      subject: `[${ticket.ticket_code}] ${productLabel} (${platformLabel}) - ${categoryLabel}`,
+      htmlContent
+    })
+  });
+
+  if (!response.ok) {
+    const errText = await response.text().catch(() => "");
+    throw new Error(`Brevo error ${response.status}: ${errText}`);
+  }
+}
+
 /* ==========================================================================
-3. ADMIN PANEL ENDPOINTS
+   3. ADMIN PANEL ENDPOINTS
    ========================================================================== */
+async function ensureAdminNotesColumn(db) {
+  try {
+    await db.prepare("ALTER TABLE bug_reports ADD COLUMN admin_notes TEXT").run();
+  } catch {
+    // Column already exists
+  }
+}
+
 async function createAdminCookie(adminPassword) {
   const expiresAt = Date.now() + ADMIN_SESSION_TTL_SECONDS * 1000;
   const signature = await sha256Hex(`admin-session:${adminPassword}:${expiresAt}`);
@@ -369,6 +499,23 @@ async function isAdminAuthenticated(request, env) {
   return signature === expected;
 }
 
+async function createSignedMediaUrl(origin, key, env) {
+  const exp = Math.floor(Date.now() / 1000) + SHARED_MEDIA_TTL_SECONDS;
+  const sig = await sha256Hex(`media-share:${env.ADMIN_PASSWORD}:${key}:${exp}`);
+  return `${origin}/media/${encodeURIComponent(key)}?exp=${exp}&sig=${sig}`;
+}
+
+async function verifySignedMediaUrl(url, key, env) {
+  if (!env.ADMIN_PASSWORD) return false;
+  const exp = Number(url.searchParams.get("exp") || 0);
+  const sig = url.searchParams.get("sig") || "";
+  if (!sig || !Number.isFinite(exp) || Math.floor(Date.now() / 1000) >= exp) {
+    return false;
+  }
+  const expected = await sha256Hex(`media-share:${env.ADMIN_PASSWORD}:${key}:${exp}`);
+  return sig === expected;
+}
+
 async function handleAdminListReports(url, env) {
   const status = url.searchParams.get("status") || "all";
   const product = url.searchParams.get("product") || "all";
@@ -391,22 +538,133 @@ async function handleAdminListReports(url, env) {
   return jsonResponse({ reports: results || [] }, 200);
 }
 
-async function handleAdminUpdateStatus(id, request, env) {
+async function handleAdminUpdateReport(id, request, env) {
   const body = await request.json().catch(() => ({}));
-  const allowedStatuses = new Set(["new", "in_progress", "fixed", "duplicate", "invalid"]);
-  if (!allowedStatuses.has(body.status)) {
-    return jsonResponse({ error: "Invalid status" }, 400);
+  const reportId = Number(id);
+  if (!Number.isFinite(reportId)) {
+    return jsonResponse({ error: "Invalid report ID" }, 400);
   }
 
-  await env.DB.prepare("UPDATE bug_reports SET status = ? WHERE id = ?")
-    .bind(body.status, Number(id))
+  const updates = [];
+  const params = [];
+
+  if (body.status !== undefined) {
+    const allowedStatuses = new Set(["new", "in_progress", "fixed", "duplicate", "invalid"]);
+    if (!allowedStatuses.has(body.status)) {
+      return jsonResponse({ error: "Invalid status" }, 400);
+    }
+    updates.push("status = ?");
+    params.push(body.status);
+  }
+
+  if (body.admin_notes !== undefined) {
+    const cleanNotes = sanitizeText(body.admin_notes, 4000);
+    updates.push("admin_notes = ?");
+    params.push(cleanNotes || null);
+  }
+
+  if (!updates.length) {
+    return jsonResponse({ error: "No valid fields to update" }, 400);
+  }
+
+  params.push(reportId);
+  await env.DB.prepare(`UPDATE bug_reports SET ${updates.join(", ")} WHERE id = ?`)
+    .bind(...params)
     .run();
 
   return jsonResponse({ ok: true }, 200);
 }
 
+async function handleAdminDeleteReport(id, env) {
+  const reportId = Number(id);
+  if (!Number.isFinite(reportId)) {
+    return jsonResponse({ error: "Invalid report ID" }, 400);
+  }
+
+  const existing = await env.DB.prepare("SELECT id, media_json FROM bug_reports WHERE id = ?")
+    .bind(reportId)
+    .first();
+
+  if (!existing) {
+    return jsonResponse({ error: "Report not found" }, 404);
+  }
+
+  try {
+    const mediaItems = JSON.parse(existing.media_json || "[]");
+    const keys = mediaItems.map((m) => m.key).filter(Boolean);
+    if (keys.length && env.MEDIA_BUCKET) {
+      await env.MEDIA_BUCKET.delete(keys);
+    }
+  } catch (err) {
+    console.error("Failed to delete R2 media objects:", err);
+  }
+
+  await env.DB.prepare("DELETE FROM bug_reports WHERE id = ?")
+    .bind(reportId)
+    .run();
+
+  return jsonResponse({ ok: true }, 200);
+}
+
+async function handleAdminShareReport(id, request, env, origin) {
+  const reportId = Number(id);
+  if (!Number.isFinite(reportId)) {
+    return jsonResponse({ error: "Invalid report ID" }, 400);
+  }
+
+  if (!env.BREVO_API_KEY) {
+    return jsonResponse({ error: "Email service is not configured" }, 500);
+  }
+
+  const body = await request.json().catch(() => ({}));
+  const recipientEmail = String(body.recipient_email || "").trim().toLowerCase();
+
+  // Strictly enforce @vyllogames.com email domain
+  const emailRegex = /^[a-z0-9._%+-]+@vyllogames\.com$/i;
+  if (!recipientEmail || !recipientEmail.endsWith(ALLOWED_SHARE_DOMAIN) || !emailRegex.test(recipientEmail)) {
+    return jsonResponse(
+      { error: "Recipient must be a valid @vyllogames.com email address." },
+      400
+    );
+  }
+
+  const ticket = await env.DB.prepare("SELECT * FROM bug_reports WHERE id = ?")
+    .bind(reportId)
+    .first();
+
+  if (!ticket) {
+    return jsonResponse({ error: "Report not found" }, 404);
+  }
+
+  const mediaItems = JSON.parse(ticket.media_json || "[]");
+  const signedAttachments = await Promise.all(
+    mediaItems.map(async (m) => ({
+      type: m.type || "file",
+      url: await createSignedMediaUrl(origin, m.key, env)
+    }))
+  );
+
+  try {
+    await sendDeveloperShareEmail(env.BREVO_API_KEY, {
+      recipientEmail,
+      ticket,
+      productLabel: sanitizeText(body.product_label, 100) || ticket.product_id,
+      platformLabel: sanitizeText(body.platform_label, 100) || ticket.platform,
+      categoryLabel: sanitizeText(body.category_label, 100) || ticket.category,
+      devMessage: sanitizeText(body.message, 2000),
+      signedAttachments,
+      adminUrl: `${origin}/admin`
+    });
+  } catch (err) {
+    console.error("Share email failed:", err);
+    return jsonResponse({ error: "Failed to send email via Brevo" }, 502);
+  }
+
+  return jsonResponse({ ok: true }, 200);
+}
+
 /* ==========================================================================
-4. HELPERS
+   4. HELPERS
    ========================================================================== */
 async function verifyTurnstile(token, ip, secretKey) {
   if (!secretKey) return { success: false, codes: ["missing-worker-secret"] };
