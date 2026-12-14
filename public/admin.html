@@ -67,11 +67,11 @@
       color: var(--muted);
       font-size: 0.9rem;
     }
-    input, select, button {
+    input, select, textarea, button {
       font-family: inherit;
       font-size: 0.92rem;
     }
-    input[type="password"], select {
+    input[type="password"], input[type="email"], input[type="text"], select, textarea {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -91,6 +91,10 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
     .login-card .btn-primary { width: 100%; }
     .btn-secondary {
       background: var(--surface-2);
@@ -100,6 +104,34 @@
       padding: 8px 14px;
       cursor: pointer;
       font-weight: 600;
+    }
+    .btn-secondary:hover {
+      border-color: #4b5563;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+    .btn-danger-solid {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger-solid:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
     .filters {
       display: flex;
@@ -121,6 +153,12 @@
       flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 12px;
+    }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .ticket-code {
       font-family: monospace;
@@ -172,6 +210,43 @@
     .media-row audio {
       height: 38px;
     }
+    .notes-section {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .notes-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .notes-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .notes-textarea {
+      flex: 1;
+      min-width: 240px;
+      min-height: 64px;
+      resize: vertical;
+    }
+    .notes-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-start;
+    }
+    .note-feedback {
+      font-size: 0.8rem;
+      color: var(--green);
+      min-height: 18px;
+    }
     .hidden { display: none !important; }
     .error-msg {
       color: #fca5a5;
@@ -183,6 +258,11 @@
       font-size: 0.88rem;
       margin-bottom: 12px;
     }
+    .success-msg {
+      color: #6ee7b7;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
     .empty-state {
       text-align: center;
       padding: 48px 16px;
@@ -190,6 +270,55 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
+    }
+
+    /* Modals (Delete Double-Verify & Share to Dev) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .modal-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+    }
+    .modal-card p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .modal-field {
+      margin-bottom: 14px;
+    }
+    .modal-field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .modal-field input,
+    .modal-field textarea {
+      width: 100%;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
     }
   </style>
 </head>
@@ -235,6 +364,59 @@
     <div id="reportsList"></div>
   </div>
 
+  <!-- Double-Verify Delete Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card">
+      <h2 id="deleteModalTitle">Confirm Permanent Deletion</h2>
+      <p>
+        Are you sure you want to permanently delete ticket
+        <strong id="deleteTicketLabel" style="color: #c084fc;"></strong>
+        and all attached screenshots, videos, and voice notes? This action cannot be undone.
+      </p>
+      <div id="deleteModalError" class="error-msg hidden"></div>
+      <div class="modal-actions">
+        <button type="button" id="cancelDeleteBtn" class="btn-secondary">Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="btn-danger-solid">Yes, Delete Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Ticket Modal (@vyllogames.com only) -->
+  <div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-card">
+      <h2 id="shareModalTitle">Share Ticket with Developer</h2>
+      <p>
+        Send ticket <strong id="shareTicketLabel" style="color: #c084fc;"></strong>
+        to a Vyllo team member (<strong>@vyllogames.com</strong> emails only).
+      </p>
+      <form id="shareForm">
+        <div class="modal-field">
+          <label for="shareEmailInput">Developer Email (@vyllogames.com) *</label>
+          <input
+            type="email"
+            id="shareEmailInput"
+            placeholder="developer@vyllogames.com"
+            required
+          />
+        </div>
+        <div class="modal-field">
+          <label for="shareMessageInput">Additional Note for Developer (Optional)</label>
+          <textarea
+            id="shareMessageInput"
+            rows="3"
+            placeholder="Add context or reproduction hints (saved Admin Notes are also included automatically)..."
+          ></textarea>
+        </div>
+        <div id="shareModalError" class="error-msg hidden"></div>
+        <div id="shareModalSuccess" class="success-msg hidden"></div>
+        <div class="modal-actions">
+          <button type="button" id="cancelShareBtn" class="btn-secondary">Close</button>
+          <button type="submit" id="confirmShareBtn" class="btn-primary">Send Email</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes
     let idleTimer = null;
@@ -244,15 +426,32 @@
     const platformNames = {};
     const categoryNames = {};
 
+    let pendingDeleteReport = null;
+    let pendingShareReport = null;
+
     const loginView = document.getElementById("loginView");
     const dashboardView = document.getElementById("dashboardView");
     const reportsList = document.getElementById("reportsList");
     const productFilter = document.getElementById("productFilter");
     const sessionExpiredMsg = document.getElementById("sessionExpiredMsg");
 
+    const deleteModal = document.getElementById("deleteModal");
+    const deleteTicketLabel = document.getElementById("deleteTicketLabel");
+    const deleteModalError = document.getElementById("deleteModalError");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+
+    const shareModal = document.getElementById("shareModal");
+    const shareTicketLabel = document.getElementById("shareTicketLabel");
+    const shareEmailInput = document.getElementById("shareEmailInput");
+    const shareMessageInput = document.getElementById("shareMessageInput");
+    const shareModalError = document.getElementById("shareModalError");
+    const shareModalSuccess = document.getElementById("shareModalSuccess");
+    const confirmShareBtn = document.getElementById("confirmShareBtn");
+
     document.addEventListener("DOMContentLoaded", async () => {
       await loadConfig();
       bindIdleTracking();
+      bindModalEvents();
       loadReports();
     });
 
@@ -285,6 +484,8 @@
 
     async function signOut(expired = false) {
       clearTimeout(idleTimer);
+      closeDeleteModal();
+      closeShareModal();
       await fetch("/api/v1/admin/logout", { method: "POST" }).catch(() => {});
       reportsList.innerHTML = "";
       dashboardView.classList.add("hidden");
@@ -318,6 +519,140 @@
       } catch (err) {
         console.error("Failed to load games-config.json:", err);
       }
+    }
+
+    function bindModalEvents() {
+      // Delete Modal
+      document.getElementById("cancelDeleteBtn").addEventListener("click", closeDeleteModal);
+      deleteModal.addEventListener("click", (e) => {
+        if (e.target === deleteModal) closeDeleteModal();
+      });
+
+      confirmDeleteBtn.addEventListener("click", async () => {
+        if (!pendingDeleteReport) return;
+        deleteModalError.classList.add("hidden");
+        confirmDeleteBtn.disabled = true;
+        confirmDeleteBtn.textContent = "Deleting...";
+
+        try {
+          const res = await fetch(`/api/v1/admin/reports/${pendingDeleteReport.id}`, {
+            method: "DELETE"
+          });
+
+          if (res.status === 401) {
+            signOut(true);
+            return;
+          }
+
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(data.error || "Could not delete ticket.");
+          }
+
+          const deletedId = pendingDeleteReport.id;
+          closeDeleteModal();
+          const cardEl = document.querySelector(`.report-card[data-report-id="${deletedId}"]`);
+          if (cardEl) cardEl.remove();
+
+          if (!reportsList.querySelector(".report-card")) {
+            reportsList.innerHTML = `<div class="empty-state">No bug reports match the selected filter.</div>`;
+          }
+        } catch (err) {
+          deleteModalError.textContent = err.message || "Failed to delete ticket.";
+          deleteModalError.classList.remove("hidden");
+        } finally {
+          confirmDeleteBtn.disabled = false;
+          confirmDeleteBtn.textContent = "Yes, Delete Ticket";
+        }
+      });
+
+      // Share Modal
+      document.getElementById("cancelShareBtn").addEventListener("click", closeShareModal);
+      shareModal.addEventListener("click", (e) => {
+        if (e.target === shareModal) closeShareModal();
+      });
+
+      document.getElementById("shareForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!pendingShareReport) return;
+
+        shareModalError.classList.add("hidden");
+        shareModalSuccess.classList.add("hidden");
+
+        const email = shareEmailInput.value.trim().toLowerCase();
+        const vylloEmailRegex = /^[a-z0-9._%+-]+@vyllogames\.com$/i;
+        if (!vylloEmailRegex.test(email)) {
+          shareModalError.textContent = "Only @vyllogames.com email addresses are allowed.";
+          shareModalError.classList.remove("hidden");
+          return;
+        }
+
+        confirmShareBtn.disabled = true;
+        confirmShareBtn.textContent = "Sending...";
+
+        try {
+          const res = await fetch(`/api/v1/admin/reports/${pendingShareReport.id}/share`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              recipient_email: email,
+              message: shareMessageInput.value.trim(),
+              product_label: productNames[pendingShareReport.product_id] || pendingShareReport.product_id,
+              platform_label: platformNames[pendingShareReport.platform] || pendingShareReport.platform,
+              category_label: categoryNames[pendingShareReport.category] || pendingShareReport.category
+            })
+          });
+
+          if (res.status === 401) {
+            signOut(true);
+            return;
+          }
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || "Failed to send email.");
+          }
+
+          shareModalSuccess.textContent = `Ticket sent to ${email}.`;
+          shareModalSuccess.classList.remove("hidden");
+          shareEmailInput.value = "";
+          shareMessageInput.value = "";
+        } catch (err) {
+          shareModalError.textContent = err.message || "Could not share ticket.";
+          shareModalError.classList.remove("hidden");
+        } finally {
+          confirmShareBtn.disabled = false;
+          confirmShareBtn.textContent = "Send Email";
+        }
+      });
+    }
+
+    function openDeleteModal(report) {
+      pendingDeleteReport = report;
+      deleteTicketLabel.textContent = report.ticket_code;
+      deleteModalError.classList.add("hidden");
+      deleteModal.classList.remove("hidden");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteReport = null;
+      deleteModal.classList.add("hidden");
+    }
+
+    function openShareModal(report) {
+      pendingShareReport = report;
+      shareTicketLabel.textContent = report.ticket_code;
+      shareEmailInput.value = "";
+      shareMessageInput.value = "";
+      shareModalError.classList.add("hidden");
+      shareModalSuccess.classList.add("hidden");
+      shareModal.classList.remove("hidden");
+      setTimeout(() => shareEmailInput.focus(), 50);
+    }
+
+    function closeShareModal() {
+      pendingShareReport = null;
+      shareModal.classList.add("hidden");
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -379,6 +714,7 @@
       reports.forEach((r) => {
         const card = document.createElement("div");
         card.className = "report-card";
+        card.dataset.reportId = String(r.id);
 
         const productLabel = productNames[r.product_id] || r.product_id;
         const platformLabel = platformNames[r.platform] || r.platform;
@@ -421,7 +757,7 @@
                 ${r.contact_info ? `<span class="tag">Contact: ${escapeHtml(r.contact_info)}</span>` : ""}
               </div>
             </div>
-            <div>
+            <div class="card-actions">
               <select data-id="${r.id}" class="status-select">
                 <option value="new" ${r.status === "new" ? "selected" : ""}>New</option>
                 <option value="in_progress" ${r.status === "in_progress" ? "selected" : ""}>In Progress</option>
@@ -429,10 +765,26 @@
                 <option value="duplicate" ${r.status === "duplicate" ? "selected" : ""}>Duplicate</option>
                 <option value="invalid" ${r.status === "invalid" ? "selected" : ""}>Invalid</option>
               </select>
+              <button type="button" class="btn-secondary share-btn">Share</button>
+              <button type="button" class="btn-danger delete-btn">Delete</button>
             </div>
           </div>
           ${r.description ? `<div class="desc-box">${escapeHtml(r.description)}</div>` : ""}
           ${mediaHtml ? `<div class="media-row">${mediaHtml}</div>` : ""}
+          <div class="notes-section">
+            <label class="notes-label" for="notes-${r.id}">Admin Notes</label>
+            <div class="notes-row">
+              <textarea
+                id="notes-${r.id}"
+                class="notes-textarea"
+                placeholder="Write internal triage notes for this ticket..."
+              >${escapeHtml(r.admin_notes || "")}</textarea>
+              <div class="notes-controls">
+                <button type="button" class="btn-secondary save-note-btn">Save Note</button>
+                <span class="note-feedback"></span>
+              </div>
+            </div>
+          </div>
         `;
 
         card.querySelector(".status-select").addEventListener("change", async (e) => {
@@ -443,6 +795,58 @@
           });
           if (res.status === 401) {
             signOut(true);
+            return;
+          }
+          if (res.ok) {
+            r.status = e.target.value;
+          }
+        });
+
+        card.querySelector(".share-btn").addEventListener("click", () => {
+          openShareModal(r);
+        });
+
+        card.querySelector(".delete-btn").addEventListener("click", () => {
+          openDeleteModal(r);
+        });
+
+        const notesInput = card.querySelector(".notes-textarea");
+        const saveNoteBtn = card.querySelector(".save-note-btn");
+        const noteFeedback = card.querySelector(".note-feedback");
+
+        saveNoteBtn.addEventListener("click", async () => {
+          saveNoteBtn.disabled = true;
+          saveNoteBtn.textContent = "Saving...";
+          noteFeedback.textContent = "";
+
+          try {
+            const res = await fetch(`/api/v1/admin/reports/${r.id}`, {
+              method: "PATCH",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ admin_notes: notesInput.value })
+            });
+
+            if (res.status === 401) {
+              signOut(true);
+              return;
+            }
+
+            if (!res.ok) {
+              throw new Error("Save failed");
+            }
+
+            r.admin_notes = notesInput.value;
+            noteFeedback.style.color = "var(--green)";
+            noteFeedback.textContent = "Saved";
+            setTimeout(() => {
+              noteFeedback.textContent = "";
+            }, 2500);
+          } catch {
+            noteFeedback.style.color = "var(--red)";
+            noteFeedback.textContent = "Error saving";
+          } finally {
+            saveNoteBtn.disabled = false;
+            saveNoteBtn.textContent = "Save Note";
           }
         });
 
